@@ -7,7 +7,7 @@ const KanbanState = {
         if (localData) {
             this.data = JSON.parse(localData);
         }
-        this.save();
+        this.save(); 
     },
 
     save() {
@@ -22,17 +22,16 @@ const KanbanState = {
         return card;
     },
 
-    // Enhanced to support custom index injection for same-column and cross-column sorting
     moveCard(cardId, fromCol, toCol, targetIndex) {
         const cardIndex = this.data[fromCol].findIndex(c => c.id === cardId);
         if (cardIndex === -1) return;
         
         const [movedCard] = this.data[fromCol].splice(cardIndex, 1);
         
-        // If sorting within the same column, adjusting index position due to previous splice
         let destIndex = targetIndex;
+        // Fix down-drag index shift logic
         if (fromCol === toCol && cardIndex < targetIndex) {
-            destIndex--;
+            destIndex; 
         }
 
         if (destIndex === undefined || destIndex === -1) {
@@ -107,7 +106,6 @@ const KanbanUI = {
         textSpan.contentEditable = true;
         textSpan.innerText = text;
 
-        // Save original string to revert back in case of an accidental clear
         let cachedText = text;
         textSpan.addEventListener('focus', (e) => {
             cachedText = e.target.innerText.trim();
@@ -116,11 +114,10 @@ const KanbanUI = {
         textSpan.addEventListener('blur', (e) => {
             const updatedText = e.target.innerText.trim();
             if (updatedText === "") {
-                // Safeguard against accidental data destruction
                 if (confirm("Delete this card?")) {
                     this.handleDelete(columnId, id, card);
                 } else {
-                    e.target.innerText = cachedText; // Rollback
+                    e.target.innerText = cachedText;
                 }
             } else if (updatedText !== cachedText) {
                 KanbanState.updateCardText(columnId, id, updatedText);
@@ -128,7 +125,6 @@ const KanbanUI = {
             }
         });
 
-        // Fallback catch for pressing Enter within inline edit
         textSpan.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 e.preventDefault();
@@ -169,7 +165,6 @@ const KanbanUI = {
         cardElement.remove();
     },
 
-    // Math calculation to determine element insertion point relative to card nodes
     getDropPosition(container, mouseY) {
         const cards = [...container.querySelectorAll('.card:not(.dragging)')];
         
@@ -208,6 +203,9 @@ const KanbanUI = {
                 e.preventDefault();
                 const afterElement = this.getDropPosition(container, e.clientY);
                 
+                // Prevent indicator from snapping inside the card being dragged
+                if (afterElement && afterElement.classList.contains('dragging')) return;
+
                 if (afterElement == null) {
                     container.appendChild(this.dropIndicator);
                 } else {
@@ -216,7 +214,6 @@ const KanbanUI = {
             });
 
             column.addEventListener('dragleave', (e) => {
-                // Prevent flashing when leaving child nodes
                 if (!column.contains(e.relatedTarget)) {
                     if (this.dropIndicator.parentNode === container) {
                         container.removeChild(this.dropIndicator);
@@ -235,12 +232,14 @@ const KanbanUI = {
 
                 const afterElement = this.getDropPosition(container, e.clientY);
                 const cardsArray = [...container.querySelectorAll('.card:not(.dragging)')];
-                const targetIndex = afterElement ? cardsArray.indexOf(afterElement) : cardsArray.length;
+                
+                // Calculate pristine index target position
+                let targetIndex = afterElement ? cardsArray.indexOf(afterElement) : cardsArray.length;
 
-                // Fire state modifications
+                // Fire state change
                 KanbanState.moveCard(cardId, originCol, targetCol, targetIndex);
                 
-                // DOM Swap cleanup
+                // UI Tree Sync
                 const cardElement = document.getElementById(cardId);
                 if (cardElement) {
                     cardElement.dataset.column = targetCol;
@@ -251,9 +250,12 @@ const KanbanUI = {
                     }
                 }
 
-                if (this.dropIndicator.parentNode === container) {
-                    container.removeChild(this.dropIndicator);
+                // Cleanup residual indicators safely
+                if (this.dropIndicator.parentNode) {
+                    this.dropIndicator.parentNode.removeChild(this.dropIndicator);
                 }
+
+                KanbanState.updateCounters();
             });
         });
     }
