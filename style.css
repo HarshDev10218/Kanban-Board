@@ -1,0 +1,174 @@
+:root {
+    --bg-board: #0079bf;
+    --bg-column: #ebecf0;
+    --bg-card: #ffffff;
+    --text-primary: #172b4d;
+    --btn-success: #5aac44;
+    --btn-success-hover: #519839;
+    --border-radius: 6px;
+    --transition-speed: 0.15s;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+    background-color: var(--bg-board);
+    color: var(--text-primary);
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    margin-bottom: 20px;
+    color: white;
+}
+
+.board {
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+    flex-grow: 1;
+    overflow-x: auto;
+}
+
+/* Fallback/Stacking layout for smaller viewports if touch polyfill is added later */
+@media (max-width: 768px) {
+    .board {
+        flex-direction: column;
+        align-items: center;
+    }
+    .column {
+        width: 100% !important;
+        max-width: 400px;
+    }
+}
+
+.column {
+    background-color: var(--bg-column);
+    border-radius: var(--border-radius);
+    width: 320px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.column-header {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.counter {
+    background: rgba(0,0,0,0.08);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+}
+
+.card-container {
+    flex-grow: 1;
+    overflow-y: auto;
+    min-height: 60px;
+    position: relative;
+}
+
+.card {
+    background-color: var(--bg-card);
+    padding: 14px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    cursor: grab;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    transition: transform var(--transition-speed), box-shadow var(--transition-speed);
+}
+
+.card:hover {
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.card.dragging {
+    opacity: 0.4;
+    transform: scale(0.98);
+}
+
+.card-text {
+    word-break: break-word;
+    outline: none;
+    flex-grow: 1;
+    padding-right: 8px;
+}
+
+.card-text:focus {
+    background: #f4f5f7;
+    padding: 2px;
+    border-radius: 3px;
+}
+
+.delete-btn {
+    background: none;
+    border: none;
+    color: #9aa3b2;
+    cursor: pointer;
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+.delete-btn:hover {
+    color: #eb5a46;
+}
+
+/* Drop Indicator Line styling */
+.drop-indicator {
+    height: 4px;
+    background-color: #0079bf;
+    border-radius: 2px;
+    margin-bottom: 8px;
+    transition: transform 0.1s ease;
+}
+
+.add-card-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.add-card-form input {
+    flex-grow: 1;
+    padding: 8px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    outline: none;
+}
+
+.add-card-form input:focus {
+    border-color: #0079bf;
+}
+
+.add-btn {
+    background-color: var(--btn-success);
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.add-btn:hover {
+    background-color: var(--btn-success-hover);
+}

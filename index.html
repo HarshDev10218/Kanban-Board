@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robust Kanban Board</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Kanban Workspace</h1>
+    </header>
+
+    <div class="board" id="board">
+        <div class="column" data-id="todo">
+            <h2 class="column-header">To Do <span class="counter" id="todo-count">0</span></h2>
+            <div class="card-container"></div>
+            <div class="add-card-form">
+                <input type="text" placeholder="Add a card..." maxlength="100">
+                <button class="add-btn">Add</button>
+            </div>
+        </div>
+
+        <div class="column" data-id="inprogress">
+            <h2 class="column-header">In Progress <span class="counter" id="inprogress-count">0</span></h2>
+            <div class="card-container"></div>
+            <div class="add-card-form">
+                <input type="text" placeholder="Add a card..." maxlength="100">
+                <button class="add-btn">Add</button>
+            </div>
+        </div>
+
+        <div class="column" data-id="done">
+            <h2 class="column-header">Done <span class="counter" id="done-count">0</span></h2>
+            <div class="card-container"></div>
+            <div class="add-card-form">
+                <input type="text" placeholder="Add a card..." maxlength="100">
+                <button class="add-btn">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
