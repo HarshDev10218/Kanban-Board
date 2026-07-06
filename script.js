@@ -203,7 +203,6 @@ const KanbanUI = {
                 e.preventDefault();
                 const afterElement = this.getDropPosition(container, e.clientY);
                 
-                // Prevent indicator from snapping inside the card being dragged
                 if (afterElement && afterElement.classList.contains('dragging')) return;
 
                 if (afterElement == null) {
@@ -233,29 +232,19 @@ const KanbanUI = {
                 const afterElement = this.getDropPosition(container, e.clientY);
                 const cardsArray = [...container.querySelectorAll('.card:not(.dragging)')];
                 
-                // Calculate pristine index target position
                 let targetIndex = afterElement ? cardsArray.indexOf(afterElement) : cardsArray.length;
 
-                // Fire state change
+                // 1. Process array transformation in state
                 KanbanState.moveCard(cardId, originCol, targetCol, targetIndex);
                 
-                // UI Tree Sync
-                const cardElement = document.getElementById(cardId);
-                if (cardElement) {
-                    cardElement.dataset.column = targetCol;
-                    if (afterElement == null) {
-                        container.appendChild(cardElement);
-                    } else {
-                        container.insertBefore(cardElement, afterElement);
-                    }
-                }
-
-                // Cleanup residual indicators safely
+                // 2. Clean up indicator layout
                 if (this.dropIndicator.parentNode) {
                     this.dropIndicator.parentNode.removeChild(this.dropIndicator);
                 }
 
-                KanbanState.updateCounters();
+                // 3. Clear and cleanly rebuild the interface using the true state data.
+                // This updates every column text counter instantly on drop.
+                this.renderAll();
             });
         });
     }
